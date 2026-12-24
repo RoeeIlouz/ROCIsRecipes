@@ -30,15 +30,22 @@ class NearbyController extends ChangeNotifier {
   /// Name of the area picked by hand, when the user did not share the device location.
   String? manualLabel;
 
+  /// Why the last attempt to refresh the device location failed while an earlier point (saved or
+  /// picked by hand) was kept in use. Null when the last attempt worked or nothing was kept.
+  LocationStatus? refreshFailure;
+
   /// Uses a point chosen by hand (the position never leaves the device).
   void setManual(UserLocation point, String label) {
     location = point;
     status = LocationStatus.granted;
     manualLabel = label;
+    refreshFailure = null;
     onSaved?.call(point, label);
     notifyListeners();
   }
 
+  /// Reads the device location now, also when a saved or hand-picked point is already in use. When
+  /// that fails, an earlier point is kept (and [refreshFailure] says why) instead of being lost.
   Future<void> locate() async {
     if (loading) return;
     loading = true;
@@ -49,10 +56,15 @@ class NearbyController extends ChangeNotifier {
       position = await _provider.currentLocation();
       if (position == null) result = LocationStatus.unavailable;
     }
-    status = result;
-    location = position;
-    manualLabel = null;
-    if (position != null) onSaved?.call(position, null);
+    if (position == null && location != null) {
+      refreshFailure = result;
+    } else {
+      status = result;
+      location = position;
+      manualLabel = null;
+      refreshFailure = null;
+      if (position != null) onSaved?.call(position, null);
+    }
     loading = false;
     notifyListeners();
   }

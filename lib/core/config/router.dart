@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:rocis_recipes/features/box/ui/recipe_box_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_recipes/features/onboarding/onboarding_screen.dart';
 import 'package:rocis_recipes/features/pantry/settings_repository.dart';
@@ -12,6 +13,7 @@ import 'package:rocis_recipes/features/recipes/ui/recipe_detail_screen.dart';
 import 'package:rocis_recipes/features/recipes/ui/recipe_editor_screen.dart';
 import 'package:rocis_recipes/features/recipes/ui/suggestions_screen.dart';
 import 'package:rocis_recipes/features/settings/ui/credits_screen.dart';
+import 'package:rocis_recipes/features/share/ui/shared_import_screen.dart';
 import 'package:rocis_recipes/features/shopping/ui/shopping_screen.dart';
 import 'package:rocis_recipes/shared/ui/app_shell.dart';
 
@@ -28,11 +30,19 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
-    GoRoute(path: '/', redirect: (context, state) => '/home'),
+    GoRoute(path: '/', redirect: (context, state) => '/box'),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           AppShell(navigationShell: navigationShell),
       branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/box',
+              builder: (context, state) => const RecipeBoxScreen(),
+            ),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -46,14 +56,6 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
             GoRoute(
               path: '/pantry',
               builder: (context, state) => const PantryScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/suggestions',
-              builder: (context, state) => const SuggestionsScreen(),
             ),
           ],
         ),
@@ -81,6 +83,16 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         recipeId: state.uri.queryParameters['id'],
         draft: state.extra is Recipe ? state.extra as Recipe : null,
       ),
+    ),
+    GoRoute(
+      path: '/import-shared',
+      builder: (context, state) => SharedImportScreen(
+        shared: state.extra is String ? state.extra as String : '',
+      ),
+    ),
+    GoRoute(
+      path: '/suggestions',
+      builder: (context, state) => const SuggestionsScreen(),
     ),
     GoRoute(path: '/stores', builder: (context, state) => const StoresScreen()),
     GoRoute(

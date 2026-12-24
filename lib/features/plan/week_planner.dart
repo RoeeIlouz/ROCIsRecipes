@@ -27,12 +27,26 @@ class PlanSummary {
   final int unpriced;
 }
 
+/// What an ingredient with no price at [store] is assumed to cost when a week is planned: the
+/// median of the store's known prices. Counting it as free would let a budget week fill up with
+/// dishes whose ingredients the store has no price for, and then show a total of 0.
+double unpricedEstimate(PriceStore? store) {
+  if (store == null || store.prices.isEmpty) return 0;
+  final sorted = store.prices.values.toList()..sort();
+  final mid = sorted.length ~/ 2;
+  return sorted.length.isOdd
+      ? sorted[mid]
+      : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 List<String> _required(Recipe r) => [
   for (final i in r.ingredients)
     if (!i.optional) i.ingredientId,
 ];
 
 /// Builds a menu of one dish per day that stays within [budget] when the [store]'s prices are known.
+/// An ingredient the store has no price for counts as [unpricedEstimate] against the budget, and dishes
+/// whose ingredients are priced are preferred over ones that are not.
 ///
 /// Days are filled in order. Each day takes the dish that adds the least to the shopping basket:
 /// ingredients already at home, or already bought for an earlier day, cost nothing again, so the
@@ -81,7 +95,8 @@ List<String?> generateWeekPlan({
         r,
   ];
 
-  double priceOf(String id) => store?.prices[id] ?? 0;
+  final unknown = unpricedEstimate(store);
+  double priceOf(String id) => store?.prices[id] ?? unknown;
 
   final bought = {...pantryIds, ...stapleIds};
   var spent = 0.0;
@@ -127,6 +142,8 @@ List<String?> generateWeekPlan({
             marginal += price;
           }
         }
+        // Unpriced ingredients are not free: they count at the estimate, against the budget too.
+        marginal += unpriced * unknown;
         if (budget != null && store != null && spent + marginal > budget) {
           continue;
         }
@@ -136,7 +153,9 @@ List<String?> generateWeekPlan({
         final jitter = ((r.id.hashCode ^ (seed * 7919)) & 0xffff) / 0xffff;
         final score =
             marginal +
-            unpriced * 5 +
+            // Without a store nothing is priced and this prefers fewer ingredients to buy; with
+            // one it is an extra nudge towards dishes whose prices are known.
+            unpriced * (store == null ? 5 : 1) +
             r.totalMinutes * 0.02 +
             (repeats ? 4 : 0) +
             jitter;

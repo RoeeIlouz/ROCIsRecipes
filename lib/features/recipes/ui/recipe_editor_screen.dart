@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_recipes/features/ai/ai_ui.dart';
-import 'package:rocis_recipes/features/ai/recipe_draft.dart';
 import 'package:rocis_recipes/features/catalog/ingredient.dart';
 import 'package:rocis_recipes/features/catalog/ingredient_catalog.dart';
 import 'package:rocis_recipes/features/catalog/ingredient_icons.dart';
@@ -13,6 +12,8 @@ import 'package:rocis_recipes/features/recipes/recipe_repository.dart';
 import 'package:rocis_recipes/features/recipes/recipe_web.dart';
 import 'package:rocis_recipes/features/recipes/ui/recipe_format.dart';
 import 'package:rocis_recipes/features/recipes/ui/recipe_photo.dart';
+import 'package:rocis_recipes/features/share/recipe_import.dart';
+import 'package:rocis_recipes/features/share/shared_recipe.dart';
 import 'package:rocis_recipes/l10n/app_localizations.dart';
 
 const _units = [
@@ -72,6 +73,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
   String _query = '';
   String? _error;
   Recipe? _existing;
+  String? _sourceUrl;
 
   @override
   void initState() {
@@ -86,6 +88,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       _difficulty = r.difficulty;
       _mealType = r.mealType;
       _imagePath = r.imagePath;
+      _sourceUrl = r.sourceUrl;
       for (final i in r.ingredients) {
         _ingredients.add(
           _IngredientRow(
@@ -106,6 +109,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       _minutes.text = '${d.totalMinutes}';
       _servings = d.servings;
       _mealType = d.mealType;
+      _sourceUrl = d.sourceUrl;
       for (final i in d.ingredients) {
         _ingredients.add(
           _IngredientRow(
@@ -118,6 +122,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       _steps
         ..clear()
         ..addAll(d.steps.map((s) => TextEditingController(text: s.textHe)));
+      if (_steps.isEmpty) _steps.add(TextEditingController());
     }
   }
 
@@ -160,6 +165,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       _title.text = draft.titleHe;
       _minutes.text = '${draft.totalMinutes}';
       _servings = draft.servings;
+      _sourceUrl = draft.sourceUrl ?? _sourceUrl;
       for (final i in _ingredients) {
         i.quantity.dispose();
       }
@@ -228,6 +234,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       mealType: _mealType,
       isUserCreated: true,
       imagePath: _imagePath,
+      sourceUrl: _sourceUrl,
       appliances: _existing?.appliances ?? const {},
     );
     await context.read<RecipeRepository>().upsert(recipe);
@@ -235,7 +242,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.edSaved)));
-    context.canPop() ? context.pop() : context.go('/suggestions');
+    context.canPop() ? context.pop() : context.go('/box');
   }
 
   @override
@@ -515,9 +522,9 @@ class _LinkImportDialogState extends State<_LinkImportDialog> {
 
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context);
-    final web = context.read<WebPageSource>();
-    final catalog = context.read<IngredientCatalog>();
-    final uri = parseRecipeLink(_link.text);
+    final messenger = ScaffoldMessenger.of(context);
+    // The field may hold a whole shared sentence ("Look at this https://...") or a bare address.
+    final uri = firstLinkIn(_link.text) ?? parseRecipeLink(_link.text);
     if (uri == null) {
       setState(() => _error = l10n.linkImportFailed);
       return;
@@ -526,23 +533,27 @@ class _LinkImportDialogState extends State<_LinkImportDialog> {
       _busy = true;
       _error = null;
     });
-    final html = await web.fetch(uri);
+    // The same reading as sharing a post to the app: recipe sites, Instagram and TikTok captions.
+    final outcome = await importRecipe(context, uri.toString());
     if (!mounted) return;
-    if (html == null) {
-      setState(() {
-        _busy = false;
-        _error = l10n.linkImportFailed;
-      });
-      return;
-    }
-    final json = recipeJsonFromHtml(html);
-    final draft = json == null ? null : recipeFromAiJson(json, catalog);
+    final draft = outcome.recipe;
     if (draft == null) {
       setState(() {
         _busy = false;
-        _error = l10n.linkImportNoRecipe;
+        _error = outcome.pageUnreachable
+            ? l10n.linkImportFailed
+            : l10n.linkImportNoRecipe;
       });
       return;
+    }
+    if (outcome.untranslated || outcome.aiDraft) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome.untranslated ? l10n.importNotTranslated : l10n.aiDraftNote,
+          ),
+        ),
+      );
     }
     Navigator.of(context).pop(draft);
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:rocis_recipes/features/box/ui/collections_sheet.dart';
 import 'package:rocis_recipes/features/catalog/ingredient_catalog.dart';
 import 'package:rocis_recipes/features/catalog/ingredient_label.dart';
 import 'package:rocis_recipes/features/pantry/pantry_repository.dart';
@@ -54,7 +55,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     if (ok == true && context.mounted) {
       await context.read<RecipeRepository>().delete(id);
       if (context.mounted)
-        context.canPop() ? context.pop() : context.go('/suggestions');
+        context.canPop() ? context.pop() : context.go('/box');
     }
   }
 
@@ -70,9 +71,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       ...context.watch<SettingsRepository>().stapleIds,
     };
     final servings = (_servings ?? recipe.servings).clamp(1, 24);
+    final resolved = PriceViewData.of(context).resolved;
     final cost = estimateRecipeCost(
       recipe,
-      PriceViewData.of(context).resolved,
+      resolved,
       stapleIds: context.watch<SettingsRepository>().stapleIds,
     );
     final factor = servings / recipe.servings;
@@ -89,6 +91,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       for (final ing in recipe.ingredients)
         if (!ing.optional && !have.contains(ing.ingredientId)) ing,
     ];
+    // Same estimate the recipe cards show: what the missing ingredients cost, when any is priced.
+    final buyCost = missing.isEmpty
+        ? null
+        : estimateBuyCost({for (final i in missing) i.ingredientId}, resolved);
 
     Future<void> addMissing() async {
       final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -119,6 +125,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
             onPressed: () =>
                 context.read<SettingsRepository>().toggleFavorite(recipe.id),
+          ),
+          IconButton(
+            key: const Key('collections_button'),
+            tooltip: l10n.boxCollections,
+            icon: const Icon(Icons.collections_bookmark_outlined),
+            onPressed: () => showCollectionsSheet(context, recipe.id),
           ),
           if (recipe.isUserCreated) ...[
             IconButton(
@@ -180,6 +192,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ],
           ),
           if (recipe.photo != null) PhotoCredit(photo: recipe.photo!),
+          if (recipe.sourceUrl case final url?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('recipe_source_link'),
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(l10n.recipeSource(Uri.tryParse(url)?.host ?? url)),
+                onPressed: () {
+                  final uri = Uri.tryParse(url);
+                  if (uri != null) context.read<LaunchUrl>()(uri);
+                },
+              ),
+            ),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const Key('start_cooking_button'),
@@ -219,6 +244,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ),
                 ),
               ),
+              if (buyCost != null)
+                Chip(
+                  key: const Key('detail_buy_cost'),
+                  avatar: const Icon(Icons.shopping_cart_outlined, size: 18),
+                  label: Text(
+                    l10n.buyCost(currencyFormat(context).format(buyCost.total)),
+                  ),
+                ),
               if (cost != null)
                 Chip(
                   key: const Key('detail_serving_cost'),

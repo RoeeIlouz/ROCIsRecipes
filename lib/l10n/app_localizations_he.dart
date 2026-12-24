@@ -962,4 +962,105 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get aiTimedOut =>
       'ה-AI לקח יותר מדי זמן. סגרו אפליקציות אחרות ונסו שוב.';
+
+  @override
+  String get shareImportTitle => 'שמירת מתכון ששותף';
+
+  @override
+  String get shareImportReadingPage => 'פותח את העמוד...';
+
+  @override
+  String get shareImportReadingAi => 'קורא את המתכון מהפוסט...';
+
+  @override
+  String get shareImportNoRecipe =>
+      'אינסטגרם וטיקטוק לא תמיד מעבירים את הכיתוב לאפליקציות אחרות. בפוסט, לחצו לחיצה ארוכה על הכיתוב, העתיקו והדביקו כאן.';
+
+  @override
+  String get shareImportShared => 'מה ששותף';
+
+  @override
+  String get shareImportManual => 'לכתוב בעצמי';
+
+  @override
+  String get navBox => 'מתכונים';
+
+  @override
+  String get boxTitle => 'המתכונים שלי';
+
+  @override
+  String get boxWhatToCook => 'מה אפשר לבשל?';
+
+  @override
+  String get boxSearch => 'חיפוש במתכונים שלי';
+
+  @override
+  String get boxAll => 'הכל';
+
+  @override
+  String get boxNewCollection => 'אוסף חדש';
+
+  @override
+  String get boxCollectionHint => 'למשל: ארוחות ערב מהירות';
+
+  @override
+  String get boxCreate => 'יצירה';
+
+  @override
+  String get boxEmpty =>
+      'קופסת המתכונים ריקה. שמרו מתכון עם הלב, שתפו פוסט או עמוד לאפליקציה, או הוסיפו מתכון משלכם.';
+
+  @override
+  String get boxNoMatch => 'אין כאן מתכונים עדיין.';
+
+  @override
+  String get boxAdd => 'הוספת מתכון';
+
+  @override
+  String boxDeleteCollection(String name) {
+    return 'למחוק את האוסף \"$name\"? המתכונים יישארו שמורים.';
+  }
+
+  @override
+  String boxMinutes(int minutes) {
+    return '$minutes דק׳';
+  }
+
+  @override
+  String get boxCollections => 'אוספים';
+
+  @override
+  String recipeSource(String site) {
+    return 'המקור: $site';
+  }
+
+  @override
+  String get shareImportPasteHint => 'הדביקו כאן את המתכון או הכיתוב';
+
+  @override
+  String get shareImportPasteClipboard => 'הדבקה';
+
+  @override
+  String get shareImportPasteAction => 'קריאת המתכון';
+
+  @override
+  String get importNotTranslated =>
+      'חלק מהטקסט לא תורגם ונשאר בשפת המקור. אפשר לערוך אותו.';
+
+  @override
+  String get refreshMyLocation => 'עדכון למיקום הנוכחי שלי';
+
+  @override
+  String get locationRefreshFailed =>
+      'לא הצלחנו לקרוא את המיקום הנוכחי, ממשיכים עם המיקום הקודם';
+
+  @override
+  String planTotalPartial(int count) {
+    return 'לקנייה השבוע, בלי $count פריטים שאין להם מחיר';
+  }
+
+  @override
+  String planTotalUnknown(int count) {
+    return 'המחיר לא ידוע: ל-$count הפריטים לקנייה אין מחיר בסופרמרקט הזה';
+  }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rocis_recipes/l10n/app_localizations.dart';
 
-/// Bottom navigation shell: Home, Pantry, Suggestions, Weekly menu, Shopping.
+/// Bottom navigation shell: Recipe box, Home, Pantry, Weekly menu, Shopping.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -21,6 +21,11 @@ class AppShell extends StatelessWidget {
         ),
         destinations: [
           NavigationDestination(
+            key: const Key('nav_box'),
+            icon: const Icon(Icons.menu_book_rounded),
+            label: l10n.navBox,
+          ),
+          NavigationDestination(
             key: const Key('nav_home'),
             icon: const Icon(Icons.home_rounded),
             label: l10n.navHome,
@@ -29,11 +34,6 @@ class AppShell extends StatelessWidget {
             key: const Key('nav_pantry'),
             icon: const Icon(Icons.kitchen_rounded),
             label: l10n.navPantry,
-          ),
-          NavigationDestination(
-            key: const Key('nav_suggestions'),
-            icon: const Icon(Icons.restaurant_menu_rounded),
-            label: l10n.navSuggestions,
           ),
           NavigationDestination(
             key: const Key('nav_plan'),

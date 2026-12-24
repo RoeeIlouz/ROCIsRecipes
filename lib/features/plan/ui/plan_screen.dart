@@ -125,7 +125,9 @@ class PlanScreen extends StatelessWidget {
       previousTotal = total;
     }
 
-    final status = budget == null
+    // Nothing priced is left to buy but some items have no price: the cost is unknown, not 0.
+    final totalUnknown = summary.total == 0 && summary.unpriced > 0;
+    final status = budget == null || totalUnknown
         ? null
         : BudgetStatus(budget: budget.toDouble(), spent: summary.total);
     final theme = Theme.of(context);
@@ -147,7 +149,13 @@ class PlanScreen extends StatelessWidget {
                     key: const Key('plan_items_count'),
                     style: theme.textTheme.titleLarge,
                   ),
-                if (hasPlan && store != null) ...[
+                if (hasPlan && store != null && totalUnknown)
+                  Text(
+                    l10n.planTotalUnknown(summary.unpriced),
+                    key: const Key('plan_total_unknown'),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                if (hasPlan && store != null && !totalUnknown) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
@@ -161,14 +169,16 @@ class PlanScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(l10n.planTotal)),
+                      Expanded(
+                        child: Text(
+                          summary.unpriced > 0
+                              ? l10n.planTotalPartial(summary.unpriced)
+                              : l10n.planTotal,
+                          key: const Key('plan_total_label'),
+                        ),
+                      ),
                     ],
                   ),
-                  if (summary.unpriced > 0)
-                    Text(
-                      l10n.partialTotal(summary.unpriced),
-                      style: theme.textTheme.bodySmall,
-                    ),
                 ],
                 if (status != null && store != null) ...[
                   const SizedBox(height: 8),

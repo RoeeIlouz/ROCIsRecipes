@@ -45,10 +45,10 @@ Future<TestEnv> _env({List<Recipe>? recipes}) async {
 }
 
 void main() {
-  testWidgets('the app opens on the home screen', (tester) async {
+  testWidgets('the home tab shows the greeting', (tester) async {
     _tall(tester);
     final env = await _env();
-    await tester.pumpWidget(env.wrapApp('/'));
+    await tester.pumpWidget(env.wrapApp('/home'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byKey(const Key('home_greeting')), findsOneWidget);

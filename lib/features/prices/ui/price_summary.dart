@@ -105,17 +105,27 @@ class PriceSummary extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 8),
-            if (nearby.status == null)
-              OutlinedButton.icon(
-                key: const Key('use_location_button'),
-                onPressed: nearby.loading ? null : nearby.locate,
-                icon: const Icon(Icons.my_location_rounded),
-                label: Text(l10n.useMyLocation),
-              )
-            else if (nearby.status != LocationStatus.granted)
+            // Always offered: with a saved or hand-picked point it reads the device location again.
+            OutlinedButton.icon(
+              key: const Key('use_location_button'),
+              onPressed: nearby.loading ? null : nearby.locate,
+              icon: const Icon(Icons.my_location_rounded),
+              label: Text(
+                nearby.location == null
+                    ? l10n.useMyLocation
+                    : l10n.refreshMyLocation,
+              ),
+            ),
+            if (nearby.status != null &&
+                nearby.status != LocationStatus.granted)
               Text(
                 l10n.locationUnavailable,
                 key: const Key('location_unavailable'),
+              ),
+            if (nearby.refreshFailure != null)
+              Text(
+                l10n.locationRefreshFailed,
+                key: const Key('location_refresh_failed'),
               ),
             if (nearby.manualLabel != null)
               Padding(

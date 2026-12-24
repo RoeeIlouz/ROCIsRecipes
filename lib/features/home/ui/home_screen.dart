@@ -248,7 +248,10 @@ class _WeekCard extends StatelessWidget {
     );
     final budget = settings.weeklyBudget;
     final money = currencyFormat(context);
-    final status = budget == null
+    // Same rule as the plan screen: when only unpriced items are left to buy,
+    // the cost is unknown, so don't show "0.00 of budget".
+    final totalUnknown = summary.total == 0 && summary.unpriced > 0;
+    final status = budget == null || totalUnknown
         ? null
         : BudgetStatus(budget: budget.toDouble(), spent: summary.total);
     final color = status != null && status.isOver
@@ -627,7 +630,7 @@ class _Shelf extends StatelessWidget {
               ),
               TextButton(
                 key: Key('home_see_all_$id'),
-                onPressed: () => context.go('/suggestions'),
+                onPressed: () => context.push('/suggestions'),
                 child: Text(l10n.homeSeeAll),
               ),
             ],

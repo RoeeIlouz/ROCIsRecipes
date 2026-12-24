@@ -30,6 +30,18 @@ const Map<String, Object?> kRecipeSchema = {
   'required': ['title', 'ingredients', 'steps'],
 };
 
+/// JSON schema for a list of translated lines.
+const Map<String, Object?> kLinesSchema = {
+  'type': 'object',
+  'properties': {
+    'lines': {
+      'type': 'array',
+      'items': {'type': 'string'},
+    },
+  },
+  'required': ['lines'],
+};
+
 /// JSON schema for "which ingredients are in this photo".
 const Map<String, Object?> kIngredientListSchema = {
   'type': 'object',
@@ -291,4 +303,62 @@ Map<String, dynamic>? extractJsonObject(String text) {
   } catch (_) {
     return null;
   }
+}
+
+/// JSON schema for one translated line.
+const Map<String, Object?> kHebrewSchema = {
+  'type': 'object',
+  'properties': {
+    'hebrew': {'type': 'string'},
+  },
+  'required': ['hebrew'],
+};
+
+/// Answer format for a model that cannot follow [kLinesSchema].
+const String kLinesJsonHint =
+    'Answer format: {"lines": ["first line in Hebrew", "second line in Hebrew"]}';
+
+/// Answer format for a model that cannot follow [kHebrewSchema].
+const String kHebrewJsonHint =
+    'Answer format: {"hebrew": "the line in Hebrew"}';
+
+final _hebrewChars = RegExp(r'[֐-׿]');
+final _leadingNumber = RegExp(r'^\s*\d+\s*[.):-]\s*');
+
+/// A model's translation, or null when it holds no Hebrew (an echo of the original is not a translation).
+String? _asHebrew(Object? value) {
+  if (value is! String) return null;
+  final t = value.replaceFirst(_leadingNumber, '').trim();
+  return t.isNotEmpty && _hebrewChars.hasMatch(t) ? t : null;
+}
+
+/// The [count] translated lines in a reply to a batch translation, null where a line is missing. Reads
+/// {"lines": [...]} and, when the model wrote plain numbered lines instead, "1. ..." lines. A list of the
+/// wrong length is only trusted through its numbers, never by position.
+List<String?> hebrewLinesFromReply(String reply, int count) {
+  final out = List<String?>.filled(count, null);
+  final list = extractJsonObject(reply)?['lines'];
+  if (list is List && list.length == count) {
+    for (var i = 0; i < count; i++) {
+      out[i] = _asHebrew(list[i]);
+    }
+    return out;
+  }
+  final items = list is List ? list.map((e) => '$e') : reply.split('\n');
+  for (final item in items) {
+    final m = RegExp(r'^\s*(\d+)\s*[.):-]\s*(.+)$').firstMatch(item.trim());
+    final n = m == null ? null : int.tryParse(m.group(1)!);
+    if (n != null && n >= 1 && n <= count)
+      out[n - 1] ??= _asHebrew(m!.group(2));
+  }
+  return out;
+}
+
+/// The translation in a reply to a single-line request, or null.
+String? hebrewFromReply(String reply) {
+  final json = extractJsonObject(reply);
+  if (json != null) {
+    return _asHebrew(json['hebrew'] ?? json['translation'] ?? json['text']);
+  }
+  return _asHebrew(reply.replaceAll(RegExp(r'^["\s]+|["\s]+$'), ''));
 }

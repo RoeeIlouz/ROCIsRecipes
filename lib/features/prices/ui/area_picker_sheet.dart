@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:rocis_recipes/features/prices/area_search.dart';
 import 'package:rocis_recipes/features/prices/price_snapshot.dart';
 import 'package:rocis_recipes/l10n/app_localizations.dart';
 
-/// Lets the user pick an area by searching branch names and addresses (a city or a street).
+/// Lets the user pick an area by searching branch names and addresses (a city or a street), in
+/// Hebrew or in Latin letters (matched by transliteration, see [storeMatchesArea]).
 /// Entirely offline: the chosen branch's coordinates become the reference point.
 class AreaPickerSheet extends StatefulWidget {
   const AreaPickerSheet({super.key, required this.stores});
@@ -23,7 +25,7 @@ class _AreaPickerSheetState extends State<AreaPickerSheet> {
     final matches = q.isEmpty
         ? const <PriceStore>[]
         : widget.stores
-              .where((s) => s.name.contains(q) || s.address.contains(q))
+              .where((s) => storeMatchesArea(s, q))
               .take(40)
               .toList();
     return Padding(

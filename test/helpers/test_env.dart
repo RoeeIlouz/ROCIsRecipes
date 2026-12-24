@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -143,6 +144,17 @@ class FakeRecipeAi implements RecipeAi {
     if (error != null) throw error!;
     return names;
   }
+
+  /// Answers translation requests; null leaves the text as it was.
+  List<String>? Function(List<String> lines)? translate;
+  List<String>? lastTranslated;
+
+  @override
+  Future<List<String>?> translateToHebrew(List<String> lines) async {
+    if (error != null) throw error!;
+    lastTranslated = lines;
+    return translate?.call(lines);
+  }
 }
 
 /// Recipe pack source with a fixed answer, for tests.
@@ -166,10 +178,15 @@ class FakeWebPageSource implements WebPageSource {
   String? html;
   Uri? lastUri;
 
+  /// Answers for particular addresses; any other address gets [html].
+  final Map<String, String?> pages = {};
+  final List<Uri> fetched = [];
+
   @override
   Future<String?> fetch(Uri uri) async {
     lastUri = uri;
-    return html;
+    fetched.add(uri);
+    return pages.containsKey(uri.toString()) ? pages[uri.toString()] : html;
   }
 }
 
@@ -303,13 +320,17 @@ class TestEnv {
 
   /// Pumps the real app router at [location] (for navigation tests).
   Widget wrapApp(String location, {Locale locale = const Locale('he')}) =>
+      wrapRouter(buildRouter(initialLocation: location), locale: locale);
+
+  /// Pumps the given app router, for tests that navigate with extra data.
+  Widget wrapRouter(GoRouter router, {Locale locale = const Locale('he')}) =>
       MultiProvider(
         providers: providers,
         child: MaterialApp.router(
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: _delegates,
-          routerConfig: buildRouter(initialLocation: location),
+          routerConfig: router,
         ),
       );
 }

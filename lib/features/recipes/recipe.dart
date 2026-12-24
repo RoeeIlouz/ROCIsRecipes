@@ -140,6 +140,7 @@ class Recipe {
     this.mealType = 'dinner',
     this.photo,
     this.mealPrep = false,
+    this.sourceUrl,
   });
 
   final String id;
@@ -158,6 +159,13 @@ class Recipe {
 
   /// Cooks in a big batch and keeps well (fridge or freezer) for the week.
   final bool mealPrep;
+
+  /// The page or post the recipe was imported from, for the user's own recipes.
+  final String? sourceUrl;
+
+  /// This recipe with [url] as where it came from.
+  Recipe withSourceUrl(String? url) =>
+      Recipe.fromJson({...toJson(), 'sourceUrl': ?url});
 
   factory Recipe.fromJson(Map<String, dynamic> json) => Recipe(
     id: json['id'] as String,
@@ -189,6 +197,7 @@ class Recipe {
         ? null
         : RecipePhoto.fromJson(Map<String, dynamic>.from(json['photo'] as Map)),
     mealPrep: json['mealPrep'] as bool? ?? false,
+    sourceUrl: json['sourceUrl'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -206,6 +215,7 @@ class Recipe {
     'mealType': mealType,
     if (photo != null) 'photo': photo!.toJson(),
     if (mealPrep) 'mealPrep': true,
+    'sourceUrl': ?sourceUrl,
   };
 
   @override
@@ -224,6 +234,7 @@ class Recipe {
       other.difficulty == difficulty &&
       other.mealType == mealType &&
       other.mealPrep == mealPrep &&
+      other.sourceUrl == sourceUrl &&
       other.photo == photo;
 
   @override

@@ -97,9 +97,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShoppingScreen), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('nav_suggestions')));
+    await tester.tap(find.byKey(const Key('nav_box')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('box_what_to_cook')));
     await tester.pumpAndSettle();
     expect(find.byType(SuggestionsScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('nav_pantry')));
     await tester.pumpAndSettle();

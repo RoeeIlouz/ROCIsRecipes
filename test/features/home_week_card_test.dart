@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rocis_recipes/features/prices/location_provider.dart';
+import 'package:rocis_recipes/features/prices/price_snapshot.dart';
 import 'package:rocis_recipes/features/recipes/recipe.dart';
 
 import '../helpers/test_env.dart';
@@ -37,7 +39,28 @@ void main() {
     tester,
   ) async {
     await _tall(tester);
-    final env = await TestEnv.create(recipes: [_dinner('a'), _dinner('b')]);
+    // The progress line needs a priced total, so give the eggs a nearby price.
+    final env = await TestEnv.create(
+      recipes: [_dinner('a'), _dinner('b')],
+      snapshot: PriceSnapshot(
+        generatedAt: DateTime.now(),
+        chains: const [
+          PriceChain(id: 'alpha', nameHe: 'אלפא', nameEn: 'Alpha'),
+        ],
+        stores: const [
+          PriceStore(
+            id: 's1',
+            chainId: 'alpha',
+            name: 'Alpha',
+            address: '1 St',
+            lat: 32.0,
+            lng: 34.8,
+            prices: {'egg_a': 10, 'egg_b': 12},
+          ),
+        ],
+      ),
+    );
+    env.nearby.setManual(const UserLocation(lat: 32.0, lng: 34.8), 'תל אביב');
     await env.settings.setWeeklyBudget(300);
     await env.settings.setPlanStart(DateTime.now());
     await env.settings.setWeekPlan(['a', 'b', null, null, null, null, null]);

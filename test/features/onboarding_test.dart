@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rocis_recipes/features/box/ui/recipe_box_screen.dart';
 import 'package:rocis_recipes/features/home/ui/home_screen.dart';
 import 'package:rocis_recipes/features/recipes/recipe.dart';
 
@@ -48,7 +49,7 @@ void main() {
     await tester.pumpWidget(env.wrapApp('/'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('onb_start')), findsNothing);
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RecipeBoxScreen), findsOneWidget);
   });
 
   testWidgets('skipping goes to Home and does not ask again', (tester) async {

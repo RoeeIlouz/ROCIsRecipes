@@ -36,6 +36,9 @@ abstract class RecipeAi {
 
   /// Names of the food items visible in a photo.
   Future<List<String>> identifyIngredients(Uint8List image);
+
+  /// [lines] in Hebrew, one for one and in order; null when the model's answer does not fit.
+  Future<List<String>?> translateToHebrew(List<String> lines);
 }
 
 const _recipePrompt =
@@ -192,6 +195,7 @@ class EdgeRecipeAi implements RecipeAi {
     Map<String, Object?> schema, {
     Uint8List? image,
     required int maxOutputTokens,
+    String jsonHint = kRecipeJsonHint,
   }) {
     return _serial(() async {
       _note = null;
@@ -214,7 +218,7 @@ class EdgeRecipeAi implements RecipeAi {
         }
         return await _chat(
           model,
-          '$prompt\n\n$kRecipeJsonHint\nAnswer with the JSON object only, no other text.',
+          '$prompt\n\n$jsonHint\nAnswer with the JSON object only, no other text.',
           image,
           null,
           maxOutputTokens,
@@ -286,6 +290,52 @@ class EdgeRecipeAi implements RecipeAi {
         'names in Hebrew, with realistic quantities, as JSON. Keep it short: at most 7 steps, each one short sentence, '
         'and at most 9 ingredients.';
     return _json(await _ask(prompt, kRecipeSchema, maxOutputTokens: 2000));
+  }
+
+  @override
+  Future<List<String>?> translateToHebrew(List<String> lines) async {
+    if (lines.isEmpty) return const [];
+    final numbered = [
+      for (var i = 0; i < lines.length; i++) '${i + 1}. ${lines[i]}',
+    ].join('\n');
+    final out = List<String?>.filled(lines.length, null);
+    try {
+      final reply = await _ask(
+        'Translate each numbered line below into natural, simple Hebrew, the way Israeli recipes are '
+        'written. Keep numbers, amounts and units. Do not add or drop anything. Answer as JSON '
+        '{"lines": [...]} with exactly ${lines.length} strings, in the same order, without the numbers.'
+        '\n\n$numbered',
+        kLinesSchema,
+        maxOutputTokens: 1600,
+        jsonHint: kLinesJsonHint,
+      );
+      final batch = hebrewLinesFromReply(reply, lines.length);
+      for (var i = 0; i < lines.length; i++) {
+        out[i] = batch[i];
+      }
+    } on TimeoutException {
+      rethrow;
+    } catch (_) {
+      // The batch failed as a whole; every line is tried on its own below.
+    }
+    // A small model often merges or drops a line in a batch; one short line at a time it rarely does.
+    for (var i = 0; i < lines.length; i++) {
+      if (out[i] != null) continue;
+      try {
+        final reply = await _ask(
+          'Translate this into natural, simple Hebrew, the way Israeli recipes are written. Keep '
+          'numbers, amounts and units. Answer as JSON {"hebrew": "..."}.\n\n${lines[i]}',
+          kHebrewSchema,
+          maxOutputTokens: 400,
+          jsonHint: kHebrewJsonHint,
+        );
+        out[i] = hebrewFromReply(reply);
+      } on TimeoutException {
+        rethrow;
+      } catch (_) {}
+    }
+    if (out.every((l) => l == null)) return null;
+    return [for (var i = 0; i < lines.length; i++) out[i] ?? lines[i]];
   }
 
   @override

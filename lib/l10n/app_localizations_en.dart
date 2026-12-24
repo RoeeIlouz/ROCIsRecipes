@@ -967,4 +967,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiTimedOut =>
       'The AI took too long. Close other apps and try again.';
+
+  @override
+  String get shareImportTitle => 'Saving a shared recipe';
+
+  @override
+  String get shareImportReadingPage => 'Opening the page...';
+
+  @override
+  String get shareImportReadingAi => 'Reading the recipe from the post...';
+
+  @override
+  String get shareImportNoRecipe =>
+      'Instagram and TikTok often keep the caption from other apps. In the post, long-press the caption, copy it, and paste it here.';
+
+  @override
+  String get shareImportShared => 'What was shared';
+
+  @override
+  String get shareImportManual => 'Write it myself';
+
+  @override
+  String get navBox => 'Recipes';
+
+  @override
+  String get boxTitle => 'My recipes';
+
+  @override
+  String get boxWhatToCook => 'What can I cook?';
+
+  @override
+  String get boxSearch => 'Search my recipes';
+
+  @override
+  String get boxAll => 'All';
+
+  @override
+  String get boxNewCollection => 'New collection';
+
+  @override
+  String get boxCollectionHint => 'For example: Weeknight dinners';
+
+  @override
+  String get boxCreate => 'Create';
+
+  @override
+  String get boxEmpty =>
+      'Your recipe box is empty. Save a recipe with the heart, share a post or page to the app, or add your own.';
+
+  @override
+  String get boxNoMatch => 'No recipes here yet.';
+
+  @override
+  String get boxAdd => 'Add recipe';
+
+  @override
+  String boxDeleteCollection(String name) {
+    return 'Delete the collection \"$name\"? The recipes stay saved.';
+  }
+
+  @override
+  String boxMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get boxCollections => 'Collections';
+
+  @override
+  String recipeSource(String site) {
+    return 'Original: $site';
+  }
+
+  @override
+  String get shareImportPasteHint => 'Paste the recipe or caption here';
+
+  @override
+  String get shareImportPasteClipboard => 'Paste';
+
+  @override
+  String get shareImportPasteAction => 'Read the recipe';
+
+  @override
+  String get importNotTranslated =>
+      'Some of the text couldn\'t be translated and is still in the original language. You can edit it.';
+
+  @override
+  String get refreshMyLocation => 'Update to my current location';
+
+  @override
+  String get locationRefreshFailed =>
+      'Could not read your current location, still using the previous one';
+
+  @override
+  String planTotalPartial(int count) {
+    return 'to buy this week, not counting $count items with no price';
+  }
+
+  @override
+  String planTotalUnknown(int count) {
+    return 'Price unknown: none of the $count items to buy has a price at this supermarket';
+  }
 }

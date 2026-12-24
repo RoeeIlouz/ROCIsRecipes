@@ -193,6 +193,51 @@ class SettingsRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The user's recipe collections ("Weeknight", "Baking"), in the order they were made, each with the
+  /// ids of the recipes in it.
+  Map<String, List<String>> get collections => {
+    for (final e in ((_box.get('collections') as Map?) ?? const {}).entries)
+      e.key as String: (e.value as List).cast<String>().toList(),
+  };
+
+  Future<void> _putCollections(Map<String, List<String>> value) async {
+    await _box.put('collections', value);
+    notifyListeners();
+  }
+
+  /// Adds an empty collection. A blank or existing name changes nothing.
+  Future<void> addCollection(String name) async {
+    final n = name.trim();
+    final all = collections;
+    if (n.isEmpty || all.containsKey(n)) return;
+    await _putCollections({...all, n: []});
+  }
+
+  Future<void> deleteCollection(String name) async {
+    final all = collections..remove(name);
+    await _putCollections(all);
+  }
+
+  /// Names of the collections [recipeId] is in.
+  Set<String> collectionsOf(String recipeId) => {
+    for (final e in collections.entries)
+      if (e.value.contains(recipeId)) e.key,
+  };
+
+  /// Puts [recipeId] in or out of collection [name]. A recipe put in a collection is also saved, so it
+  /// shows in the recipe box.
+  Future<void> setInCollection(String recipeId, String name, bool inIt) async {
+    final all = collections;
+    final ids = all[name];
+    if (ids == null) return;
+    ids.remove(recipeId);
+    if (inIt) ids.add(recipeId);
+    if (inIt && !isFavorite(recipeId)) {
+      await _box.put('favorites', [...favoriteIds, recipeId]);
+    }
+    await _putCollections(all);
+  }
+
   /// Version of the starter recipe pack last synced into the recipes box.
   int get starterVersion => (_box.get('starterVersion') as int?) ?? 0;
 

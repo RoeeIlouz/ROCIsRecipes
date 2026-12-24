@@ -46,13 +46,17 @@ class StoresScreen extends StatelessWidget {
           Wrap(
             spacing: 8,
             children: [
-              if (nearby.status == null)
-                OutlinedButton.icon(
-                  key: const Key('stores_use_location'),
-                  onPressed: nearby.loading ? null : nearby.locate,
-                  icon: const Icon(Icons.my_location_rounded),
-                  label: Text(l10n.useMyLocation),
+              // Always offered: with a saved or hand-picked point it reads the device location again.
+              OutlinedButton.icon(
+                key: const Key('stores_use_location'),
+                onPressed: nearby.loading ? null : nearby.locate,
+                icon: const Icon(Icons.my_location_rounded),
+                label: Text(
+                  nearby.location == null
+                      ? l10n.useMyLocation
+                      : l10n.refreshMyLocation,
                 ),
+              ),
               TextButton.icon(
                 key: const Key('stores_choose_area'),
                 onPressed: () async {
@@ -79,6 +83,14 @@ class StoresScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(l10n.locationUnavailable),
+            ),
+          if (nearby.refreshFailure != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.locationRefreshFailed,
+                key: const Key('stores_refresh_failed'),
+              ),
             ),
           if (nearby.manualLabel != null)
             Padding(

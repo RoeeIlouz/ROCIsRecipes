@@ -1741,6 +1741,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The AI took too long. Close other apps and try again.'**
   String get aiTimedOut;
+
+  /// No description provided for @shareImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a shared recipe'**
+  String get shareImportTitle;
+
+  /// No description provided for @shareImportReadingPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the page...'**
+  String get shareImportReadingPage;
+
+  /// No description provided for @shareImportReadingAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the recipe from the post...'**
+  String get shareImportReadingAi;
+
+  /// No description provided for @shareImportNoRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram and TikTok often keep the caption from other apps. In the post, long-press the caption, copy it, and paste it here.'**
+  String get shareImportNoRecipe;
+
+  /// No description provided for @shareImportShared.
+  ///
+  /// In en, this message translates to:
+  /// **'What was shared'**
+  String get shareImportShared;
+
+  /// No description provided for @shareImportManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it myself'**
+  String get shareImportManual;
+
+  /// No description provided for @navBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get navBox;
+
+  /// No description provided for @boxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My recipes'**
+  String get boxTitle;
+
+  /// No description provided for @boxWhatToCook.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I cook?'**
+  String get boxWhatToCook;
+
+  /// No description provided for @boxSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search my recipes'**
+  String get boxSearch;
+
+  /// No description provided for @boxAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get boxAll;
+
+  /// No description provided for @boxNewCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get boxNewCollection;
+
+  /// No description provided for @boxCollectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Weeknight dinners'**
+  String get boxCollectionHint;
+
+  /// No description provided for @boxCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get boxCreate;
+
+  /// No description provided for @boxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recipe box is empty. Save a recipe with the heart, share a post or page to the app, or add your own.'**
+  String get boxEmpty;
+
+  /// No description provided for @boxNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes here yet.'**
+  String get boxNoMatch;
+
+  /// No description provided for @boxAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recipe'**
+  String get boxAdd;
+
+  /// No description provided for @boxDeleteCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the collection \"{name}\"? The recipes stay saved.'**
+  String boxDeleteCollection(String name);
+
+  /// No description provided for @boxMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String boxMinutes(int minutes);
+
+  /// No description provided for @boxCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get boxCollections;
+
+  /// No description provided for @recipeSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Original: {site}'**
+  String recipeSource(String site);
+
+  /// No description provided for @shareImportPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the recipe or caption here'**
+  String get shareImportPasteHint;
+
+  /// No description provided for @shareImportPasteClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get shareImportPasteClipboard;
+
+  /// No description provided for @shareImportPasteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the recipe'**
+  String get shareImportPasteAction;
+
+  /// No description provided for @importNotTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the text couldn\'t be translated and is still in the original language. You can edit it.'**
+  String get importNotTranslated;
+
+  /// No description provided for @refreshMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to my current location'**
+  String get refreshMyLocation;
+
+  /// No description provided for @locationRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your current location, still using the previous one'**
+  String get locationRefreshFailed;
+
+  /// No description provided for @planTotalPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'to buy this week, not counting {count} items with no price'**
+  String planTotalPartial(int count);
+
+  /// No description provided for @planTotalUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Price unknown: none of the {count} items to buy has a price at this supermarket'**
+  String planTotalUnknown(int count);
 }
 
 class _AppLocalizationsDelegate
